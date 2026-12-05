@@ -1,0 +1,24 @@
+services:
+  api:
+    environment:
+      APP_ENV: staging
+      LOG_LEVEL: debug
+    deploy:
+      resources:
+        limits:
+          cpus: "0.75"
+          memory: 512M
+  analytics:
+    environment:
+      APP_ENV: staging
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 384M
+  web:
+    deploy:
+      resources:
+        limits:
+          cpus: "0.50"
+          memory: 512M

@@ -1,0 +1,139 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fincore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fincore}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fincore_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fincore}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fincore} -d ${POSTGRES_DB:-fincore}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: fincore-redis
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  analytics:
+    build:
+      context: ./services/analytics
+      dockerfile: Dockerfile
+    container_name: fincore-analytics
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+    networks:
+      - internal_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  api:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile
+    container_name: fincore-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      analytics:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      APP_ENV: ${APP_ENV:-production}
+      USE_PGLITE: "false"
+      USE_INMEMORY_QUEUE: "false"
+      DATABASE_URL: postgres://${POSTGRES_USER:-fincore}:${POSTGRES_PASSWORD:-fincore_dev_password}@postgres:5432/${POSTGRES_DB:-fincore}
+      REDIS_URL: redis://redis:6379
+      ANALYTICS_URL: http://analytics:8000
+      CORS_ORIGIN: ${CORS_ORIGIN:-https://localhost}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-replace_with_32_char_minimum_random_secret_access}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-replace_with_32_char_minimum_random_secret_refresh}
+      WEBHOOK_SIGNING_SECRET: ${WEBHOOK_SIGNING_SECRET:-fincore_sandbox_webhook_hmac_secret_2026}
+    networks:
+      - internal_net
+      - edge_net
+
+  worker:
+    build:
+      context: ./services/api
+      dockerfile: Dockerfile.worker
+    container_name: fincore-worker
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      USE_PGLITE: "false"
+      USE_INMEMORY_QUEUE: "false"
+      DATABASE_URL: postgres://${POSTGRES_USER:-fincore}:${POSTGRES_PASSWORD:-fincore_dev_password}@postgres:5432/${POSTGRES_DB:-fincore}
+      REDIS_URL: redis://redis:6379
+    networks:
+      - internal_net
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-/api/v1}
+    container_name: fincore-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    networks:
+      - edge_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: fincore-nginx
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./infra/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./infra/nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - edge_net
+
+networks:
+  internal_net:
+    driver: bridge
+    internal: true # Database, Redis & Python analytics are never exposed externally
+  edge_net:
+    driver: bridge
+
+volumes:
+  pg_data:
+  redis_data:
