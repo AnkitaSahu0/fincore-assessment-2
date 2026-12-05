@@ -1,0 +1,9 @@
+title = "FinCore Gitleaks Configuration"
+
+[allowlist]
+description = "Allow safe synthetic test fixtures and .env.example placeholders"
+paths = [
+  '''.env.example''',
+  '''services/api/src/db/seed.ts''',
+  '''services/api/tests/.*''',
+]

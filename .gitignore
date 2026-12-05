@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+
+# Local runtime & secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+*.enc
+data/
+pglite-data/
+backups/*.sql*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.log

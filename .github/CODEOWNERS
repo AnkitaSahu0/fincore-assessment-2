@@ -1,0 +1,6 @@
+# Code Owners for Protected Change Governance (Assessment 10)
+* @fincore-engineering
+/db/migrations/ @fincore-dba @fincore-ledger-owners
+/services/api/src/modules/ledger/ @fincore-ledger-owners
+/services/analytics/app/calculations.py @fincore-quant-owners
+/.github/workflows/ @fincore-secops

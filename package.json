@@ -1,0 +1,32 @@
+{
+  "name": "fincore-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FinCore — Simulated Digital Wallet, Double-Entry Ledger & Payment Processing Platform",
+  "workspaces": [
+    "services/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,analytics,web -c cyan,yellow,green \"npm run dev:api\" \"npm run dev:analytics\" \"npm run dev:web\"",
+    "dev:api": "npm --workspace=@fincore/api run dev",
+    "dev:web": "npm --workspace=@fincore/web run dev",
+    "dev:analytics": "python -m uvicorn app.main:app --app-dir services/analytics --host 0.0.0.0 --port 8000 --reload",
+    "build": "npm --workspace=@fincore/api run build && npm --workspace=@fincore/web run build",
+    "lint": "npm --workspace=@fincore/api run lint && npm --workspace=@fincore/web run lint",
+    "typecheck": "npm --workspace=@fincore/api run typecheck && npm --workspace=@fincore/web run typecheck",
+    "test": "npm --workspace=@fincore/api test && npm --workspace=@fincore/web test && python -m pytest services/analytics/tests",
+    "test:api": "npm --workspace=@fincore/api test",
+    "test:web": "npm --workspace=@fincore/web test",
+    "test:analytics": "python -m pytest services/analytics/tests -v",
+    "test:e2e": "npm --workspace=@fincore/web run test:e2e",
+    "db:migrate": "npm --workspace=@fincore/api run db:migrate",
+    "db:seed": "npm --workspace=@fincore/api run db:seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

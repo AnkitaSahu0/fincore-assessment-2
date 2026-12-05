@@ -1,0 +1,82 @@
+{
+  "info": {
+    "name": "FinCore Platform API v1",
+    "_postman_id": "fincore-assessment-02-collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:4000/api/v1" },
+    { "key": "accessToken", "value": "" },
+    { "key": "walletId", "value": "" },
+    { "key": "reauthToken", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login Customer (MFA)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"customer@fincore.demo\",\n  \"password\": \"FinCoreDemo!2026\",\n  \"mfaCode\": \"123456\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Auth - Sensitive Reauth",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/auth/reauth",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"password\": \"FinCoreDemo!2026\",\n  \"mfaCode\": \"123456\",\n  \"actionScope\": \"ANY\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Wallets - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/wallets"
+      }
+    },
+    {
+      "name": "Transfers - Create Idempotent",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{accessToken}}" },
+          { "key": "Idempotency-Key", "value": "postman-idem-001" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/transfers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceWalletId\": \"{{walletId}}\",\n  \"beneficiaryId\": \"<BENEFICIARY_UUID>\",\n  \"amount\": \"50.0000\",\n  \"memo\": \"Postman test\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Statements - Export CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/statements/{{walletId}}?format=csv"
+      }
+    },
+    {
+      "name": "Ops - Ledger Invariant & Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{accessToken}}" }],
+        "url": "{{baseUrl}}/ops/overview"
+      }
+    }
+  ]
+}

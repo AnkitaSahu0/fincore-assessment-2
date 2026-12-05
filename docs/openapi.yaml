@@ -1,0 +1,176 @@
+openapi: 3.1.0
+info:
+  title: FinCore Financial Platform API
+  version: 1.0.0
+  description: >
+    Simulated Digital Wallet, Double-Entry Ledger, and Payment Processing REST API.
+    All monetary amounts use decimal strings with up to 4 decimal places (NUMERIC(19,4)).
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local Express API
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiEnvelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        data: { type: object, nullable: true }
+        error:
+          type: object
+          nullable: true
+          properties:
+            code: { type: string }
+            message: { type: string }
+        requestId: { type: string }
+paths:
+  /health:
+    get:
+      summary: Liveness health check
+      responses:
+        "200": { description: Service is alive }
+  /ready:
+    get:
+      summary: Database readiness check
+      responses:
+        "200": { description: Database ready }
+  /auth/register:
+    post:
+      summary: Register simulated customer & primary wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                fullName: { type: string }
+                defaultCurrency: { type: string, enum: [USD, EUR, GBP] }
+      responses:
+        "201": { description: Registered with simulated welcome balance }
+  /auth/login:
+    post:
+      summary: Authenticate with password and simulated MFA code (123456)
+      responses:
+        "200": { description: JWT access & refresh tokens or MFA challenge }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access token
+      responses:
+        "200": { description: Rotated tokens }
+  /auth/reauth:
+    post:
+      summary: Issue short-lived X-Reauth-Token for sensitive actions
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Re-authentication token issued }
+  /wallets:
+    get:
+      summary: List customer wallets with ledger-backed balances
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Wallet list }
+    post:
+      summary: Create a simulated wallet
+      security: [{ BearerAuth: [] }]
+      responses:
+        "201": { description: Wallet created }
+  /wallets/{walletId}/simulate-funding:
+    post:
+      summary: Top up simulated wallet from SYSTEM_TREASURY
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: walletId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Funding settled }
+  /transfers:
+    get:
+      summary: List paginated transfers
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Transfer list }
+    post:
+      summary: Execute atomic double-entry transfer
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string }
+        - in: header
+          name: X-Reauth-Token
+          required: false
+          schema: { type: string }
+      responses:
+        "201": { description: Transfer settled or failed safely }
+        "409": { description: Idempotency key reused with mismatched payload }
+        "422": { description: Insufficient funds }
+  /payments/intents:
+    get:
+      summary: List payment intents
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Payment intents }
+    post:
+      summary: Create test-mode payment intent
+      security: [{ BearerAuth: [] }]
+      responses:
+        "201": { description: Payment intent created }
+  /payments/webhooks/sandbox:
+    post:
+      summary: Receive HMAC-SHA256 signed sandbox provider webhook
+      parameters:
+        - in: header
+          name: X-FinCore-Signature
+          required: true
+          schema: { type: string }
+      responses:
+        "200": { description: Webhook processed or deduplicated }
+        "401": { description: Invalid webhook signature }
+  /statements/{walletId}:
+    get:
+      summary: Generate Decimal-exact statement (JSON or CSV)
+      security: [{ BearerAuth: [] }]
+      parameters:
+        - in: path
+          name: walletId
+          required: true
+          schema: { type: string, format: uuid }
+        - in: query
+          name: format
+          schema: { type: string, enum: [json, csv] }
+      responses:
+        "200": { description: Statement payload or CSV download }
+  /disputes:
+    get:
+      summary: List disputes
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Disputes }
+    post:
+      summary: Open a dispute on a settled transfer
+      security: [{ BearerAuth: [] }]
+      responses:
+        "201": { description: Dispute opened }
+  /ops/overview:
+    get:
+      summary: Operations overview & ledger zero-sum invariant proof
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Overview metrics }
+  /ops/incidents/simulate:
+    post:
+      summary: Execute Assessment 15 controlled incident simulation
+      security: [{ BearerAuth: [] }]
+      responses:
+        "200": { description: Incident simulation proof }
