@@ -6,7 +6,8 @@ import helmet from 'helmet';
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yaml';
 import { env } from './config/env.js';
-import { query } from './db/database.js';
+import { query, runMigrations } from './db/database.js';
+import { seedSyntheticData } from './db/seed.js';
 import { errorHandlerMiddleware, requestContextMiddleware, sendSuccess } from './middleware/context.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { disputesRouter } from './modules/disputes/disputes.routes.js';
@@ -92,3 +93,32 @@ export function createApp() {
   app.use(errorHandlerMiddleware);
   return app;
 }
+
+const vercelApp = express();
+let vercelReadyPromise: Promise<void> | null = null;
+
+function ensureVercelBoot() {
+  if (!vercelReadyPromise) {
+    vercelReadyPromise = (async () => {
+      await runMigrations();
+      await seedSyntheticData();
+    })().catch((err) => {
+      vercelReadyPromise = null;
+      throw err;
+    });
+  }
+  return vercelReadyPromise;
+}
+
+vercelApp.use(async (_req, _res, next) => {
+  try {
+    await ensureVercelBoot();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+vercelApp.use(createApp());
+
+export default vercelApp;
