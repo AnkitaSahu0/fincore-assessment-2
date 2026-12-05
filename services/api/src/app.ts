@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -17,8 +16,6 @@ import { statementsRouter } from './modules/statements/statements.routes.js';
 import { transfersRouter } from './modules/transfers/transfers.routes.js';
 import { walletsRouter } from './modules/wallets/wallets.routes.js';
 import { metrics } from './utils/logger.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 export function createApp() {
   const app = express();

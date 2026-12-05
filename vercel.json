@@ -21,7 +21,10 @@
     "analytics": {
       "root": "services/analytics",
       "framework": "fastapi",
-      "entrypoint": "app/main.py"
+      "entrypoint": "app/main.py",
+      "rewrites": [
+        { "source": "/analytics/:path(.*)?", "destination": "/:path" }
+      ]
     }
   },
   "rewrites": [

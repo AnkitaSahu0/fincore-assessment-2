@@ -1,11 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { Pool, type PoolClient } from 'pg';
 import { PGlite } from '@electric-sql/pglite';
 import { env } from '../config/env.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function resolveMigrationsDir(): string {
   const candidates = [
