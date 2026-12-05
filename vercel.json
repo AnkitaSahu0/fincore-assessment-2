@@ -2,10 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "web": {
-      "root": "apps/web"
+      "root": "apps/web",
+      "framework": "nextjs"
     },
     "api": {
       "root": "services/api",
+      "framework": "express",
       "entrypoint": "src/vercel.ts",
       "bindings": [
         {
@@ -18,6 +20,7 @@
     },
     "analytics": {
       "root": "services/analytics",
+      "framework": "fastapi",
       "entrypoint": "app/main.py"
     }
   },
