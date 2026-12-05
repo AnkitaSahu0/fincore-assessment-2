@@ -1,0 +1,29 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "web": {
+      "root": "apps/web"
+    },
+    "api": {
+      "root": "services/api",
+      "entrypoint": "src/vercel.ts",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "analytics",
+          "format": "url",
+          "env": "ANALYTICS_URL"
+        }
+      ]
+    },
+    "analytics": {
+      "root": "services/analytics",
+      "entrypoint": "app/main.py"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/v1/(.*)", "destination": { "service": "api" } },
+    { "source": "/analytics/(.*)", "destination": { "service": "analytics" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

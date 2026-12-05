@@ -6,7 +6,19 @@ import { PGlite } from '@electric-sql/pglite';
 import { env } from '../config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const MIGRATIONS_DIR = path.resolve(__dirname, '../../../../db/migrations');
+
+function resolveMigrationsDir(): string {
+  const candidates = [
+    path.resolve(__dirname, '../../../../db/migrations'),
+    path.resolve(__dirname, '../../migrations'),
+    path.resolve(process.cwd(), 'migrations'),
+    path.resolve(process.cwd(), 'db/migrations'),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(dir)) return dir;
+  }
+  throw new Error(`Unable to locate FinCore SQL migrations directory. Checked: ${candidates.join(', ')}`);
+}
 
 export interface QueryResult<T = Record<string, unknown>> {
   rows: T[];
@@ -116,14 +128,15 @@ export async function withTransaction<T>(fn: (client: DbClient) => Promise<T>): 
 
 export async function runMigrations(): Promise<string[]> {
   const { kind } = await getDbEngine();
+  const migrationsDir = resolveMigrationsDir();
   const files = fs
-    .readdirSync(MIGRATIONS_DIR)
+    .readdirSync(migrationsDir)
     .filter((f) => f.endsWith('.sql'))
     .sort();
 
   const applied: string[] = [];
   for (const file of files) {
-    const sql = fs.readFileSync(path.join(MIGRATIONS_DIR, file), 'utf8');
+    const sql = fs.readFileSync(path.join(migrationsDir, file), 'utf8');
     if (kind === 'pglite' && pgliteInstance) {
       await runSerialized(async () => {
         await pgliteInstance!.exec(sql);

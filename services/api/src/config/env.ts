@@ -32,6 +32,12 @@ const parsed = envSchema.parse(process.env);
 
 export const env = {
   ...parsed,
-  usePglite: parsed.USE_PGLITE === 'true' || parsed.NODE_ENV === 'test',
-  useInMemoryQueue: parsed.USE_INMEMORY_QUEUE === 'true' || parsed.NODE_ENV === 'test',
+  PGLITE_DATA_DIR:
+    process.env.PGLITE_DATA_DIR || (process.env.VERCEL ? '/tmp/fincore-pglite' : parsed.PGLITE_DATA_DIR),
+  usePglite:
+    parsed.USE_PGLITE === 'true' ||
+    parsed.NODE_ENV === 'test' ||
+    (Boolean(process.env.VERCEL) && !process.env.DATABASE_URL),
+  useInMemoryQueue:
+    parsed.USE_INMEMORY_QUEUE === 'true' || parsed.NODE_ENV === 'test' || !process.env.REDIS_URL,
 };
