@@ -3,9 +3,12 @@
 @tailwind utilities;
 
 @layer base {
-  html {
+  html,
+  body {
+    overflow-x: clip;
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeSpeed;
   }
   body {
     @apply bg-slate-50 text-slate-900;

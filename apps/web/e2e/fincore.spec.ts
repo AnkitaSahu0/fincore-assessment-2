@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('FinCore End-to-End Customer & Operations Journey', () => {
   test('customer demo login, wallet view, transfer, and ops invariant check', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByText(/SIMULATED FINTECH ASSESSMENT PLATFORM/i)).toBeVisible();
+    await expect(page.getByText(/Digital Wallet, Ledger & Payment Processing Platform/i)).toBeVisible();
 
     // 1. Launch customer demo
     await page.getByRole('button', { name: /Launch Customer Demo/i }).click();

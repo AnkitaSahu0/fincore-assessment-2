@@ -6,14 +6,15 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { Providers } from '@/lib/auth-context';
 
 describe('FinCore Frontend UI & Accessibility Tests', () => {
-  it('renders simulated environment notice and all 5 role demo launchers', () => {
+  it('renders clean hero without top banner and shows all 5 role demo launchers', () => {
     render(
       <Providers>
         <LandingPage />
       </Providers>,
     );
 
-    expect(screen.getByText(/SIMULATED FINTECH ASSESSMENT PLATFORM/i)).toBeInTheDocument();
+    expect(screen.queryByText(/SIMULATED FINTECH ASSESSMENT PLATFORM/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Digital Wallet, Ledger & Payment Processing Platform/i)).toBeInTheDocument();
     expect(screen.getByText(/Customer \(Alice Mercer\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Support Agent \(Clara Chen\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Operations Analyst \(David Park\)/i)).toBeInTheDocument();

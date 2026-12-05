@@ -53,7 +53,7 @@ export default function DashboardPage() {
   return (
     <AppShell title="Customer Financial Overview" subtitle="Simulated balances, double-entry transfers, and account health">
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         {walletsQuery.isLoading ? (
           [1, 2, 3].map((n) => <div key={n} className="h-32 rounded-xl bg-slate-200 animate-pulse" />)
         ) : (

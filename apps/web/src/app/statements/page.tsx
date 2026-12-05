@@ -72,13 +72,13 @@ export default function StatementsPage() {
 
   return (
     <AppShell title="Financial Statements" subtitle="Decimal-exact running balances, APY estimate, and CSV export">
-      <div className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <label className="text-xs font-semibold uppercase text-slate-500">Select Wallet</label>
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-sm mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 min-w-0">
+          <label className="text-xs font-semibold uppercase text-slate-500 shrink-0">Select Wallet</label>
           <select
             value={selectedWalletId}
             onChange={(e) => setWalletId(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+            className="w-full sm:w-auto max-w-full px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
           >
             {wallets.map((w) => (
               <option key={w.id} value={w.id}>
@@ -91,7 +91,7 @@ export default function StatementsPage() {
         <button
           onClick={downloadCsv}
           disabled={!stmt}
-          className="px-4 py-2 rounded-lg bg-obsidian hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50"
+          className="w-full sm:w-auto justify-center px-4 py-2.5 rounded-lg bg-obsidian hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-2 disabled:opacity-50 shrink-0"
         >
           <Download className="w-4 h-4" /> Export CSV Statement
         </button>
@@ -99,7 +99,7 @@ export default function StatementsPage() {
 
       {stmt && (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
             {[
               { label: 'Opening Balance', value: formatCurrency(stmt.opening_balance, stmt.currency) },
               { label: 'Total Credits', value: formatCurrency(stmt.total_credits, stmt.currency) },
